@@ -57,36 +57,118 @@
             text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
         }
 
-        .lives-text {
-            color: #f43f5e;
+        /* レベルアップアニメーション用（数字自体が動く） */
+        #level {
+            display: inline-block;
+            transform-origin: center;
         }
 
-        .laser-text {
-            color: #ef4444;
-            font-weight: 900;
+        /* 節目に応じた3段階のアニメーション（時間を延長） */
+        .level-up-normal { animation: levelUpNormal 2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        .level-up-5 { animation: levelUp5 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        .level-up-10 { animation: levelUp10 3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+
+        @keyframes levelUpNormal {
+            /* 10%で出現完了し、50%（1秒間）まで留まってから収束 */
+            0% { transform: translate(-40px, 40px) scale(8); color: #facc15; text-shadow: 0 0 20px #facc15, 0 0 10px #f97316; opacity: 0; }
+            10% { transform: translate(-40px, 40px) scale(8); color: #facc15; text-shadow: 0 0 20px #facc15, 0 0 10px #f97316; opacity: 1; }
+            50% { transform: translate(-40px, 40px) scale(8); color: #facc15; text-shadow: 0 0 20px #facc15, 0 0 10px #f97316; opacity: 1; }
+            100% { transform: translate(0, 0) scale(1); color: inherit; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
         }
+        @keyframes levelUp5 {
+            /* さらに大きく。約1.2秒間留まる */
+            0% { transform: translate(-50px, 50px) scale(10); color: #38bdf8; text-shadow: 0 0 30px #38bdf8, 0 0 15px #0ea5e9; opacity: 0; }
+            10% { transform: translate(-50px, 50px) scale(10); color: #38bdf8; text-shadow: 0 0 30px #38bdf8, 0 0 15px #0ea5e9; opacity: 1; }
+            50% { transform: translate(-50px, 50px) scale(10); color: #38bdf8; text-shadow: 0 0 30px #38bdf8, 0 0 15px #0ea5e9; opacity: 1; }
+            100% { transform: translate(0, 0) scale(1); color: inherit; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
+        }
+        @keyframes levelUp10 {
+            /* 最大サイズ。約1.5秒間留まる */
+            0% { transform: translate(-60px, 60px) scale(12); color: #f43f5e; text-shadow: 0 0 40px #f43f5e, 0 0 20px #e11d48; opacity: 0; }
+            10% { transform: translate(-60px, 60px) scale(12); color: #f43f5e; text-shadow: 0 0 40px #f43f5e, 0 0 20px #e11d48; opacity: 1; }
+            50% { transform: translate(-60px, 60px) scale(12); color: #f43f5e; text-shadow: 0 0 40px #f43f5e, 0 0 20px #e11d48; opacity: 1; }
+            100% { transform: translate(0, 0) scale(1); color: inherit; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
+        }
+
+        /* 画面下部UIのレイアウト */
+        #bottom-bar {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+        }
+
+        #lives-container {
+            font-size: clamp(20px, 3.5vh, 28px);
+            font-weight: bold;
+            color: #f43f5e;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .lives-label {
+            font-size: clamp(14px, 2vh, 18px);
+            color: #f8fafc;
+        }
+
+        .laser-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #334155;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        #laser-charge-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.1s linear, background 0.2s;
+        }
+
+        /* レーザー関連の色を青白（#38bdf8）に変更 */
+        .stock-ready { color: #38bdf8; text-shadow: 0 0 10px #38bdf8; }
+        .stock-empty { color: #64748b; }
+        
+        .charge-ready { color: #38bdf8; text-shadow: 0 0 10px #38bdf8; }
+        .charge-empty { color: #0ea5e9; }
 
         #combo-display {
             position: absolute;
-            top: 60px;
-            right: 20px;
-            font-size: 24px;
+            top: 55px;
+            left: 20px; /* rightからleftに変更し、左側へ配置 */
+            font-size: clamp(14px, 2.5vh, 20px); 
             color: #fbbf24;
-            font-weight: 900;
+            font-weight: bold;
             opacity: 0;
-            transition: opacity 0.2s, transform 0.2s;
-            transform: scale(0.5);
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            transition: opacity 0.2s;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
         }
 
         #combo-display.active {
             opacity: 1;
-            transform: scale(1);
+        }
+
+        /* コンボの数字部分だけを独立してアニメーションさせる */
+        #combo-num {
+            display: inline-block;
+            transform-origin: left bottom; /* 左下を基準に巨大化させる */
+            transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s;
         }
 
         #fast-forward-indicator {
             position: absolute;
-            bottom: 20px;
+            bottom: 75px; 
             left: 50%;
             transform: translateX(-50%);
             color: #f43f5e;
@@ -151,7 +233,7 @@
         #modal-content {
             margin-bottom: 30px;
             width: 80%;
-            max-width: 350px;
+            max-width: 380px;
         }
 
         .instruction-box {
@@ -205,6 +287,18 @@
             transform: translateY(1px);
         }
 
+        #watermark {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            color: rgba(248, 250, 252, 0.4);
+            font-size: clamp(10px, 1.5vh, 14px);
+            pointer-events: none;
+            font-style: italic;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+            letter-spacing: 1px;
+        }
+
     </style>
 </head>
 <body>
@@ -215,12 +309,18 @@
         <div id="ui-layer">
             <div class="top-bar">
                 <div>SCORE: <span id="score">0</span></div>
-                <div class="lives-text">LIVES: <span id="lives">3</span></div>
-                <div class="laser-text">LASER: <span id="laser-stock">READY</span></div>
                 <div>LEVEL: <span id="level">1</span></div>
             </div>
-            <div id="combo-display">COMBO 2</div>
+            
+            <div id="combo-display">COMBO <span id="combo-num">2</span></div>
             <div id="fast-forward-indicator">>>> 加速降下中 >>></div>
+            
+            <div id="bottom-bar">
+                <div id="lives-container">
+                    <span class="lives-label">LIVES</span>
+                    <span id="lives">● ●</span>
+                </div>
+            </div>
         </div>
 
         <div id="modal">
@@ -230,6 +330,7 @@
                 <input type="checkbox" id="debug-checkbox"> デバッグモードを有効にする
             </label>
             <button id="modal-btn"></button>
+            <div id="watermark">Created by Gemini 3.1 Pro</div>
         </div>
     </div>
 
@@ -241,14 +342,15 @@
         const scoreEl = document.getElementById('score');
         const levelEl = document.getElementById('level');
         const livesEl = document.getElementById('lives');
-        const laserStockEl = document.getElementById('laser-stock');
         const comboEl = document.getElementById('combo-display');
+        const comboNumEl = document.getElementById('combo-num'); // 数字用要素を追加
         const debugInfoEl = document.getElementById('debug-info');
         
         const modal = document.getElementById('modal');
         const modalTitle = document.getElementById('modal-title');
         const modalContent = document.getElementById('modal-content');
         const modalBtn = document.getElementById('modal-btn');
+        const watermark = document.getElementById('watermark');
         const fastForwardIndicator = document.getElementById('fast-forward-indicator');
         const debugCheckbox = document.getElementById('debug-checkbox');
 
@@ -258,9 +360,14 @@
         let isDebugMode = false;
         
         let score = 0;
+        let displayScore = 0; // スロット的カウントアップ用
         let level = 1;
         let lives = 3; 
-        let laserStock = 1; 
+        
+        // レーザーのストックとチャージ（完全独立）
+        let laserStock = 1;  
+        let laserCharge = 0; 
+
         let destroyedCount = 0;
         let comboCount = 0;
         
@@ -272,7 +379,7 @@
         // --- 設定値 ---
         const BASE_DROP_SPEED = 0.15;
         const FAST_DROP_SPEED = 2.5;
-        const LEVEL_UP_THRESHOLD = 80;
+        const LEVEL_UP_THRESHOLD = 200; // 80 から 200 に引き上げて頻度を下げる
         const AUTO_FAST_DROP_THRESHOLD = 50; 
         
         const BLOCK = { width: 35, height: 20, padding: 5 };
@@ -295,7 +402,8 @@
         };
         const BALL = { radius: 5, baseSpeed: 5, maxSpeed: 10, color: '#f8fafc' };
         
-        const BLOCK_COLORS = ['#f43f5e', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7'];
+        // 藍色（#6366f1）を追加して、綺麗な7色の虹色グラデーションに！
+        const BLOCK_COLORS = ['#f43f5e', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#6366f1', '#a855f7'];
 
         // 入力状態
         let mouseX = canvas.width / 2;
@@ -304,6 +412,9 @@
         let isAutoFastDropping = false; 
         let isDanger = false; 
         let plannedAngle = 0;
+
+        let autoFastDropTimer = 0; 
+        const AUTO_FAST_DROP_DURATION = 60; 
 
         let paddle = { x: 0, w: PADDLE.defaultWidth, h: PADDLE.height, y: PADDLE.defaultY };
         let balls = [];
@@ -318,11 +429,16 @@
         let buffs = {
             penetrate: 0, 
             laser: 0,
-            shield: 0
+            shield: 1 // 最初からシールド1枚
         };
 
         let currentTotalBlocks = 0;
         let currentDropSpeedDisplay = 0;
+
+        // オートボム用の状態変数を追加
+        let autoBombActive = false;
+        let autoBombRadius = 0;
+        let autoBombTimer = 0;
 
         const ITEM_TYPES = [
             { type: 'penetrate', color: '#06b6d4', text: 'PENETRATE!', prob: 0.40 },
@@ -333,9 +449,11 @@
         const instructionsHTML = `
             <div class="instruction-box">
                 <span class="key">[マウス移動]</span> パドルの移動<br>
-                <span class="key">[左クリック]</span> ボールの発射 / <span style="color:#ef4444;">緊急レーザー(1機1回)</span><br>
+                <span class="key">[左クリック]</span> ボール発射 / <span style="color:#38bdf8;">手動レーザー</span><br>
+                <span class="highlight">[オートボム]</span> 被弾・落下時にSTOCK(青白枠)を消費して自動発動<br>
                 <span class="highlight">[右クリック長押し]</span> 加速降下<br>
                 <span class="key">[アイテム]</span> 取れば取るほどド派手に！<br>
+                <span class="key">[チャージ]</span> パドルがバーになり、100%で発射可能！<br>
                 <span class="key">[デバッグON時]</span> 無限残機。パドルで直接ブロックを破壊可能。
             </div>
         `;
@@ -390,6 +508,10 @@
                 osc.type = 'sawtooth'; osc.frequency.setValueAtTime(50, now); osc.frequency.exponentialRampToValueAtTime(800, now + 0.5);
                 gainNode.gain.setValueAtTime(0.4, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 1.5);
                 osc.start(now); osc.stop(now + 1.5);
+            } else if (type === 'bombStart') {
+                osc.type = 'square'; osc.frequency.setValueAtTime(100, now); osc.frequency.exponentialRampToValueAtTime(10, now + 1.0);
+                gainNode.gain.setValueAtTime(0.8, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 1.0);
+                osc.start(now); osc.stop(now + 1.0);
             } else if (type === 'laserHit') {
                 osc.type = 'sawtooth'; 
                 osc.frequency.setValueAtTime(40 + Math.random() * 40, now);
@@ -397,10 +519,45 @@
                 gainNode.gain.setValueAtTime(0.1, now); 
                 gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
                 osc.start(now); osc.stop(now + 0.1);
+            } else if (type === 'levelUp') {
+                // レベルの節目に応じたサウンド
+                if (level % 10 === 0) {
+                    // 10の倍数：ピロリン（豪華）
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);      
+                    osc.frequency.setValueAtTime(554, now + 0.1);
+                    osc.frequency.setValueAtTime(659, now + 0.2);
+                    osc.frequency.setValueAtTime(880, now + 0.3);
+                    gainNode.gain.setValueAtTime(0.15, now);      
+                    gainNode.gain.setValueAtTime(0.15, now + 0.4);
+                    gainNode.gain.linearRampToValueAtTime(0.01, now + 0.8);
+                    osc.start(now); osc.stop(now + 0.8);
+                } else if (level % 5 === 0) {
+                    // 5の倍数：ピロン（少し明るい）
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(659, now);      // ミ
+                    osc.frequency.setValueAtTime(880, now + 0.1); // ラ
+                    gainNode.gain.setValueAtTime(0.15, now);
+                    gainNode.gain.setValueAtTime(0.15, now + 0.2);
+                    gainNode.gain.linearRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now); osc.stop(now + 0.4);
+                } else {
+                    // 通常（2-4など）：ポン（さりげなく）
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.exponentialRampToValueAtTime(440, now + 0.1);
+                    gainNode.gain.setValueAtTime(0.15, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    osc.start(now); osc.stop(now + 0.15);
+                }
             } else if (type === 'shieldBounce') {
                 osc.type = 'sine'; osc.frequency.setValueAtTime(600, now); osc.frequency.exponentialRampToValueAtTime(200, now + 0.3);
                 gainNode.gain.setValueAtTime(0.6, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
                 osc.start(now); osc.stop(now + 0.3);
+            } else if (type === 'chargeComplete') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(880, now); osc.frequency.exponentialRampToValueAtTime(1760, now + 0.2);
+                gainNode.gain.setValueAtTime(0.5, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                osc.start(now); osc.stop(now + 0.2);
             }
         }
 
@@ -414,6 +571,12 @@
                 document.getElementById('debug-toggle-container').style.display = 'flex';
             } else {
                 document.getElementById('debug-toggle-container').style.display = 'none';
+            }
+            
+            if (gameState === 'start') {
+                watermark.style.display = 'block';
+            } else {
+                watermark.style.display = 'none';
             }
             
             modal.classList.remove('hidden');
@@ -435,7 +598,6 @@
             updateScoreUI();
         });
 
-        // タイトル名を変更
         showModal("Survival Smash", "#38bdf8", instructionsHTML, "ゲームスタート");
 
         document.addEventListener('pointerlockchange', () => {
@@ -485,19 +647,28 @@
                     b.dx = b.speed * Math.sin(plannedAngle);
                     b.dy = -b.speed * Math.cos(plannedAngle);
                     comboCount = 0;
-                } else if (gameState === 'playing' && laserStock > 0 && buffs.laser <= 0) {
-                    laserStock--;
-                    buffs.laser = 150; 
-                    playSound('laserStart');
+                } else if (gameState === 'playing' && buffs.laser <= 0) {
                     
-                    for (let b of balls) {
-                        b.dy = -Math.abs(b.dy);
-                        if (b.y > canvas.height - b.radius) {
-                            b.y = canvas.height - b.radius - 5;
+                    // 手動発射の優先順位： 1.チャージ(100%)  2.ストック(1)
+                    if (laserCharge >= 100) {
+                        laserCharge = 0; 
+                        buffs.laser = 150; 
+                        playSound('laserStart');
+                        for (let b of balls) {
+                            b.dy = -Math.abs(b.dy);
+                            if (b.y > canvas.height - b.radius) b.y = canvas.height - b.radius - 5;
                         }
+                        updateScoreUI(); 
+                    } else if (laserStock > 0) {
+                        laserStock = 0; 
+                        buffs.laser = 150; 
+                        playSound('laserStart');
+                        for (let b of balls) {
+                            b.dy = -Math.abs(b.dy);
+                            if (b.y > canvas.height - b.radius) b.y = canvas.height - b.radius - 5;
+                        }
+                        updateScoreUI(); 
                     }
-
-                    updateScoreUI(); 
                 }
             }
         });
@@ -517,6 +688,11 @@
             }
         });
 
+        // 緩やかなレベルアップ補正を計算する関数 (+20%ごとの直線的な伸び)
+        function getLevelMultiplier() {
+            return 1.0 + (level - 1) * 0.2; 
+        }
+
         function initGrid() {
             grid = [];
             for (let r = 0; r < ROWS; r++) {
@@ -527,30 +703,42 @@
         function initBlocks() {
             fallingBlocks = [];
             rowCounter = 0;
-            for (let r = 0; r < 5; r++) {
-                generateBlockRow(60 + r * ROW_HEIGHT);
+            
+            // 一番最初の画面：普通のブロック崩し風
+            // 左右に1列（c=1~10）の隙間を設けた、歯抜けなしの7段ブロック
+            for (let r = 0; r < 7; r++) {
+                // 行ごとに色を統一し、虹色に
+                const color = BLOCK_COLORS[r % BLOCK_COLORS.length];
+                for (let c = 1; c < COLS - 1; c++) {
+                    fallingBlocks.push({ 
+                        x: GRID_OFFSET_X + c * (BLOCK.width + BLOCK.padding), 
+                        y: 20 + r * ROW_HEIGHT, // もう一段上に配置
+                        col: c, 
+                        color: color 
+                    });
+                }
             }
-            nextRowY = 60 - ROW_HEIGHT;
+            
+            // 次の無限ブロックの生成タイミング
+            nextRowY = 20 - ROW_HEIGHT; 
         }
 
         function generateBlockRow(yPos) {
             rowCounter++;
             if (rowCounter % 10 === 0) return; 
             const color = BLOCK_COLORS[Math.floor(Math.random() * BLOCK_COLORS.length)];
-            const groupIndex = Math.floor((rowCounter - 1) / 10);
-            if (groupIndex % 2 === 0) {
-                for (let c = 1; c < COLS - 1; c++) {
+            
+            let emptyCols = [];
+            let numEmpty = 2 + Math.floor(Math.random() * 3); 
+            while (emptyCols.length < numEmpty) {
+                let rCol = Math.floor(Math.random() * COLS);
+                if (!emptyCols.includes(rCol)) emptyCols.push(rCol);
+            }
+
+            for (let c = 0; c < COLS; c++) {
+                if (!emptyCols.includes(c)) {
                     if (Math.random() > 0.05) {
                         fallingBlocks.push({ x: GRID_OFFSET_X + c * (BLOCK.width + BLOCK.padding), y: yPos, col: c, color });
-                    }
-                }
-            } else {
-                const mid = COLS / 2;
-                for (let c = 0; c < COLS; c++) {
-                    if (c !== mid - 1 && c !== mid) {
-                        if (Math.random() > 0.05) {
-                            fallingBlocks.push({ x: GRID_OFFSET_X + c * (BLOCK.width + BLOCK.padding), y: yPos, col: c, color });
-                        }
                     }
                 }
             }
@@ -584,9 +772,14 @@
 
         function resetGame() {
             isDebugMode = document.getElementById('debug-checkbox').checked;
-            score = 0; level = 1; 
+            score = 0; 
+            displayScore = 0; // 表示スコアもリセット
+            level = 1; 
             lives = isDebugMode ? Infinity : 3;
-            laserStock = 1;
+            
+            laserStock = 1;  
+            laserCharge = 0; 
+            
             destroyedCount = 0; comboCount = 0;
             updateScoreUI();
             
@@ -600,7 +793,7 @@
             floatingTexts = [];
             buffs.penetrate = 0;
             buffs.laser = 0;
-            buffs.shield = 0;
+            buffs.shield = 1; // 最初からシールド1枚
             paddle.w = PADDLE.defaultWidth;
             paddle.y = PADDLE.defaultY;
             mouseY = PADDLE.defaultY + PADDLE.height / 2;
@@ -608,9 +801,38 @@
             particles = [];
             isFastDropping = false;
             isAutoFastDropping = false;
+            autoFastDropTimer = 0; 
+            autoBombActive = false;
+            autoBombRadius = 0;
+            autoBombTimer = 0;
+            levelEl.className = ''; // アニメーションリセット
             fastForwardIndicator.classList.remove('active');
             gameState = 'ready';
             if (!animationId) animationId = requestAnimationFrame(gameLoop);
+        }
+
+        // --- ブロック破壊とレベルアップを共通管理する関数 ---
+        function checkLevelUp() {
+            destroyedCount++;
+            if (destroyedCount % LEVEL_UP_THRESHOLD === 0) {
+                level++;
+                balls.forEach(ball => ball.speed = Math.min(ball.speed + 0.15, BALL.maxSpeed));
+                playSound('levelUp');
+                updateScoreUI();
+                
+                // クラスをリセットしてリフロー強制
+                levelEl.className = ''; 
+                void levelEl.offsetWidth; 
+                
+                // 節目に応じてアニメーションを付与
+                if (level % 10 === 0) {
+                    levelEl.classList.add('level-up-10');
+                } else if (level % 5 === 0) {
+                    levelEl.classList.add('level-up-5');
+                } else {
+                    levelEl.classList.add('level-up-normal');
+                }
+            }
         }
 
         function resetBall() {
@@ -624,30 +846,81 @@
             updateComboUI();
         }
 
-        function updateScoreUI() {
-            scoreEl.textContent = Math.floor(score);
-            levelEl.textContent = level;
-            livesEl.textContent = isDebugMode ? "∞" : lives;
+        function triggerAutoBomb() {
+            laserStock = 0; 
+            laserCharge = 0; 
+            
+            // レーザーではなく、オートボム専用の波紋エフェクトとタイマーを起動
+            autoBombActive = true;
+            autoBombRadius = 0;
+            autoBombTimer = 150; 
+            
+            playSound('bombStart');
+            
+            for (let b of balls) {
+                b.dy = -Math.abs(b.dy);
+                if (b.y > canvas.height - b.radius) {
+                    b.y = canvas.height - b.radius - 5;
+                }
+            }
+            
+            spawnFloatingText("AUTO BOMB!", paddle.x + paddle.w/2, paddle.y - 20, "#38bdf8");
+            updateScoreUI();
+        }
 
-            if (laserStock > 0) {
-                laserStockEl.textContent = "READY";
-                laserStockEl.style.color = "#ef4444";
+        function addLaserCharge(amount) {
+            if (laserCharge >= 100) return; 
+            laserCharge += amount;
+            if (laserCharge >= 100) {
+                laserCharge = 100;
+                playSound('chargeComplete'); 
+            }
+        }
+
+        function updateScoreUI() {
+            // スコアに桁カンマを付ける (ここは表示用スコアを参照)
+            scoreEl.textContent = Math.floor(displayScore).toLocaleString();
+            levelEl.textContent = level;
+            
+            if (isDebugMode) {
+                livesEl.textContent = "∞";
             } else {
-                laserStockEl.textContent = "EMPTY";
-                laserStockEl.style.color = "#64748b";
+                let displayLives = Math.max(0, lives - 1);
+                let icons = "";
+                for (let i = 0; i < displayLives; i++) {
+                    icons += "● ";
+                }
+                livesEl.textContent = icons.trim() || ""; 
             }
         }
 
         function updateComboUI() {
             if (comboCount > 1) {
-                comboEl.textContent = `COMBO ${comboCount}`;
+                comboNumEl.textContent = comboCount;
                 comboEl.classList.add('active');
+                
+                // コンボ数に応じて「数字だけ」を大きくする（初期1.0、以降+0.15ずつ、最大4.0）
+                let scale = Math.min(1.0 + (comboCount - 2) * 0.15, 4.0);
+                comboNumEl.style.transform = `scale(${scale})`;
+                
+                // コンボ数に応じて色をヒートアップさせる
+                if (comboCount >= 20) {
+                    comboEl.style.color = '#f43f5e'; // 赤
+                    comboEl.style.textShadow = '0 0 10px #f43f5e';
+                } else if (comboCount >= 10) {
+                    comboEl.style.color = '#38bdf8'; // 青白
+                    comboEl.style.textShadow = '0 0 10px #38bdf8';
+                } else {
+                    comboEl.style.color = '#fbbf24'; // 黄色
+                    comboEl.style.textShadow = '1px 1px 3px rgba(0,0,0,0.8)';
+                }
             } else {
                 comboEl.classList.remove('active');
+                comboNumEl.style.transform = 'scale(1)';
             }
         }
 
-        function handleMiss() {
+        function handleMiss(isTopOut = false) {
             playSound('miss');
             comboCount = 0;
             updateComboUI();
@@ -658,11 +931,26 @@
                     updateScoreUI();
                     gameState = 'gameover';
                     document.exitPointerLock();
-                    showModal("GAME OVER", "#f43f5e", `スコア: ${Math.floor(score)}<br>到達レベル: ${level}`, "タイトルへ戻る");
+                    let msg = `スコア: ${Math.floor(score)}<br>破壊ブロック数: ${destroyedCount}<br>到達レベル: ${level}`;
+                    if (isTopOut) {
+                        msg = `<span style="color:#ef4444; font-size:18px; display:block; margin-bottom:10px;">ブロックが一番上まで溢れた！</span>` + msg;
+                    }
+                    showModal("GAME OVER", "#f43f5e", msg, "タイトルへ戻る");
                     return;
                 }
             }
-            laserStock = 1; 
+            laserStock = 1;
+
+            if (isTopOut) {
+                laserCharge = 0;
+                initGrid();
+                initBlocks();
+                clearingRows = []; 
+                items = [];
+                floatingTexts = [];
+                fallingBlocks = [];
+            }
+
             resetBall();
             updateScoreUI();
         }
@@ -783,7 +1071,11 @@
                     }
                 }
 
-                if (buffs.shield > 0 && curDy > 0) {
+                // レーザー中(赤)またはオートボム中(青白)はシールドで反射予測
+                if ((buffs.laser > 0 || autoBombTimer > 0) && curDy > 0) {
+                    let d = (canvas.height - ballObj.radius - curY) / curDy;
+                    if (d > 0 && d < minDist) { minDist = d; nearestHit = { x: curX + curDx * d, y: canvas.height - ballObj.radius }; hitType = 'laserShield'; }
+                } else if (buffs.shield > 0 && curDy > 0) {
                     let shieldHeight = Math.min(buffs.shield * 4, 16);
                     let targetY = canvas.height - shieldHeight - ballObj.radius;
                     if (curY < targetY) {
@@ -811,7 +1103,7 @@
                         curDx = -curDx;
                     } else if (hitType === 'wallY') {
                         curDy = -curDy;
-                    } else if (hitType === 'shield') {
+                    } else if (hitType === 'shield' || hitType === 'laserShield') {
                         curDy = -curDy;
                     } else if (hitType === 'block') {
                         if (hitNx !== 0) curDx = -curDx;
@@ -859,6 +1151,7 @@
                         if (grid[cr.row][c]) {
                             createParticles(GRID_OFFSET_X + c * (BLOCK.width + BLOCK.padding) + BLOCK.width/2, getGridY(cr.row) + BLOCK.height/2, grid[cr.row][c]);
                             grid[cr.row][c] = null; 
+                            addLaserCharge(0.1); 
                         }
                     }
                     clearingRows.splice(i, 1);
@@ -867,9 +1160,9 @@
 
             if (clearedCount > 0) {
                 playSound('clear'); 
-                let basePoints = 10000;
-                let multiplier = Math.pow(2, clearedCount - 1);
-                score += basePoints * multiplier * level;
+                let basePoints = 2000; // テトリス阻止のインフレ対策
+                let multiplier = clearedCount; 
+                score += Math.floor(basePoints * multiplier * getLevelMultiplier());
                 updateScoreUI();
             }
         }
@@ -885,13 +1178,71 @@
         }
 
         function update() {
+            // スコアのスロット風カウントアップ演出
+            if (gameState === 'playing' || gameState === 'ready') {
+                if (displayScore < score) {
+                    let diff = score - displayScore;
+                    let addAmount = Math.max(1, Math.ceil(diff * 0.15)); // 差が大きいほど速く増える
+                    displayScore += addAmount;
+                    if (displayScore > score) displayScore = score;
+                    scoreEl.textContent = Math.floor(displayScore).toLocaleString();
+                }
+            }
+
             if (gameState !== 'playing' && gameState !== 'ready') return;
             
-            // バフ更新
             if (buffs.penetrate > 0) buffs.penetrate--;
             if (buffs.laser > 0) buffs.laser--;
+            if (autoBombTimer > 0) autoBombTimer--;
 
-            // ブロック数のカウント
+            // オートボムの波紋拡大と画面全域の破壊判定
+            if (autoBombActive) {
+                autoBombRadius += 25; // 高速で円が広がる
+                let px = paddle.x + paddle.w / 2;
+                let py = paddle.y;
+                let bombHit = false;
+
+                for (let j = fallingBlocks.length - 1; j >= 0; j--) {
+                    let fb = fallingBlocks[j];
+                    let bx = fb.x + BLOCK.width / 2;
+                    let by = fb.y + BLOCK.height / 2;
+                    if (Math.hypot(bx - px, by - py) <= autoBombRadius) {
+                        score += Math.floor(10 * getLevelMultiplier()); // オートボムは最低点(10点)固定
+                        // ボムでの破壊はレベルアップに影響しない
+                        createParticles(bx, by, fb.color);
+                        fallingBlocks.splice(j, 1);
+                        bombHit = true;
+                    }
+                }
+
+                for (let r = 0; r < ROWS; r++) {
+                    if (!grid[r]) continue;
+                    for (let c = 0; c < COLS; c++) {
+                        if (grid[r][c]) {
+                            let bx = GRID_OFFSET_X + c * (BLOCK.width + BLOCK.padding) + BLOCK.width / 2;
+                            let by = getGridY(r) + BLOCK.height / 2;
+                            if (Math.hypot(bx - px, by - py) <= autoBombRadius) {
+                                score += Math.floor(10 * getLevelMultiplier()); // オートボムは最低点(10点)固定
+                                // ボムでの破壊はレベルアップに影響しない
+                                createParticles(bx, by, grid[r][c]);
+                                grid[r][c] = null;
+                                bombHit = true;
+                            }
+                        }
+                    }
+                }
+
+                if (bombHit) {
+                    updateScoreUI();
+                    if (Math.random() < 0.2) playSound('laserHit'); // 連続音を防ぐため間引く
+                }
+
+                // 画面を覆い尽くしたらエフェクト終了
+                if (autoBombRadius > Math.hypot(canvas.width, canvas.height)) {
+                    autoBombActive = false;
+                }
+            }
+
             currentTotalBlocks = fallingBlocks.length;
             for (let r = 0; r < ROWS; r++) {
                 if (grid[r]) {
@@ -958,12 +1309,18 @@
                     if (b.y - b.radius < 0) { b.dy = -b.dy; b.y = b.radius; playSound('wall'); }
                     
                     if (b.y - b.radius > canvas.height) { 
-                        if (buffs.shield > 0) {
+                        if (buffs.laser > 0 || autoBombTimer > 0) {
+                            b.dy = -Math.abs(b.dy);
+                            b.y = canvas.height - b.radius;
+                            playSound('shieldBounce');
+                        } else if (buffs.shield > 0) {
                             let shieldHeight = Math.min(buffs.shield * 4, 16);
                             b.dy = -Math.abs(b.dy);
                             b.y = canvas.height - shieldHeight - b.radius;
                             playSound('shieldBounce');
                             buffs.shield--; 
+                        } else if (balls.length === 1 && (laserStock > 0 || laserCharge >= 100)) {
+                            triggerAutoBomb();
                         } else {
                             balls.splice(i, 1);
                             continue;
@@ -1008,12 +1365,10 @@
                             if (buffs.penetrate <= 0) b.dy = -b.dy; 
                             playSound('block'); comboCount++;
                             let points = (paddle.y - (fb.y + BLOCK.height) < 20) ? 200 : (Math.floor(fb.y / 10) + 10);
-                            score += Math.floor(points * (1.0 + Math.max(0, comboCount-1) * 0.1));
-                            destroyedCount++;
-                            if (destroyedCount % LEVEL_UP_THRESHOLD === 0) { 
-                                level++; 
-                                balls.forEach(ball => ball.speed = Math.min(ball.speed + 0.15, BALL.maxSpeed));
-                            }
+                            // レベル補正を適用
+                            score += Math.floor(points * (1.0 + Math.max(0, comboCount-1) * 0.1) * getLevelMultiplier());
+                            checkLevelUp(); // 共通関数に置き換え
+                            addLaserCharge(0.1); 
                             createParticles(fb.x + BLOCK.width/2, fb.y + BLOCK.height/2, fb.color);
                             
                             spawnItem(fb.x + BLOCK.width/2, fb.y + BLOCK.height/2);
@@ -1030,12 +1385,18 @@
                                     let rect = { x: GRID_OFFSET_X + c * (BLOCK.width + BLOCK.padding), y: getGridY(r), w: BLOCK.width, h: BLOCK.height };
                                     if (rectIntersect(ballRect, rect)) {
                                         if (buffs.penetrate <= 0) b.dy = -b.dy; 
-                                        playSound('block');
+                                        playSound('block'); comboCount++; 
+                                        let points = (paddle.y - (rect.y + BLOCK.height) < 20) ? 200 : (Math.floor(rect.y / 10) + 10);
+                                        // レベル補正とコンボ補正を正しく適用
+                                        score += Math.floor(points * (1.0 + Math.max(0, comboCount-1) * 0.1) * getLevelMultiplier());
+                                        checkLevelUp(); // 【バグ修正】定着ブロック破壊時もレベルアップするよう追加
                                         createParticles(rect.x + BLOCK.width/2, rect.y + BLOCK.height/2, grid[r][c]);
                                         
                                         spawnItem(rect.x + BLOCK.width/2, rect.y + BLOCK.height/2);
                                         
-                                        grid[r][c] = null; blockBroken = true; break;
+                                        grid[r][c] = null;
+                                        addLaserCharge(0.1); 
+                                        blockBroken = true; break;
                                     }
                                 }
                             }
@@ -1049,7 +1410,6 @@
                     return;
                 }
 
-                // 巨神兵レーザー
                 if (buffs.laser > 0) {
                     let laserW = 40;
                     let laserRect = { x: paddle.x + paddle.w/2 - laserW/2, y: 0, w: laserW, h: paddle.y };
@@ -1058,12 +1418,10 @@
                     for (let j = fallingBlocks.length - 1; j >= 0; j--) {
                         let fb = fallingBlocks[j];
                         if (rectIntersect(laserRect, { x: fb.x, y: fb.y, w: BLOCK.width, h: BLOCK.height })) {
-                            score += 100 * level;
-                            destroyedCount++;
-                            if (destroyedCount % LEVEL_UP_THRESHOLD === 0) { 
-                                level++; 
-                                balls.forEach(ball => ball.speed = Math.min(ball.speed + 0.15, BALL.maxSpeed));
-                            }
+                            // レーザーはボールと同様に距離に応じた点数が入る
+                            let points = (paddle.y - (fb.y + BLOCK.height) < 20) ? 200 : (Math.floor(fb.y / 10) + 10);
+                            score += Math.floor(points * getLevelMultiplier());
+                            checkLevelUp(); // レーザーでの破壊はレベルアップに影響する
                             createParticles(fb.x + BLOCK.width/2, fb.y + BLOCK.height/2, fb.color);
                             fallingBlocks.splice(j, 1);
                             laserHit = true;
@@ -1075,12 +1433,10 @@
                             if (grid[r][c]) {
                                 let rect = { x: GRID_OFFSET_X + c * (BLOCK.width + BLOCK.padding), y: getGridY(r), w: BLOCK.width, h: BLOCK.height };
                                 if (rectIntersect(laserRect, rect)) {
-                                    score += 100 * level;
-                                    destroyedCount++;
-                                    if (destroyedCount % LEVEL_UP_THRESHOLD === 0) { 
-                                        level++; 
-                                        balls.forEach(ball => ball.speed = Math.min(ball.speed + 0.15, BALL.maxSpeed));
-                                    }
+                                    // レーザーはボールと同様に距離に応じた点数が入る
+                                    let points = (paddle.y - (rect.y + BLOCK.height) < 20) ? 200 : (Math.floor(rect.y / 10) + 10);
+                                    score += Math.floor(points * getLevelMultiplier());
+                                    checkLevelUp(); // レーザーでの破壊はレベルアップに影響する
                                     createParticles(rect.x + BLOCK.width/2, rect.y + BLOCK.height/2, grid[r][c]);
                                     grid[r][c] = null;
                                     laserHit = true;
@@ -1096,7 +1452,16 @@
 
                 updateLineClears(); 
                 
-                isAutoFastDropping = currentTotalBlocks < AUTO_FAST_DROP_THRESHOLD;
+                if (currentTotalBlocks < AUTO_FAST_DROP_THRESHOLD) {
+                    autoFastDropTimer = AUTO_FAST_DROP_DURATION;
+                }
+                
+                if (autoFastDropTimer > 0) {
+                    autoFastDropTimer--;
+                    isAutoFastDropping = true;
+                } else {
+                    isAutoFastDropping = false;
+                }
 
                 let indicatorText = '';
                 if (isFastDropping) {
@@ -1130,23 +1495,24 @@
                     
                     if (rectIntersect(paddle, { x: b.x, y: b.y, w: BLOCK.width, h: BLOCK.height })) {
                         createParticles(b.x + BLOCK.width/2, b.y + BLOCK.height/2, b.color);
-                        if (buffs.laser > 0) {
-                            score += 100 * level;
-                            destroyedCount++;
-                            if (destroyedCount % LEVEL_UP_THRESHOLD === 0) { 
-                                level++; 
-                                balls.forEach(ball => ball.speed = Math.min(ball.speed + 0.15, BALL.maxSpeed));
-                            }
+                        if (buffs.laser > 0 || autoBombTimer > 0) {
+                            score += Math.floor(100 * getLevelMultiplier());
+                            checkLevelUp(); // 共通関数に置き換え
                             fallingBlocks.splice(i, 1);
                             if (buffs.laser % 10 === 0) playSound('laserHit');
                             updateScoreUI();
                             continue;
                         } else if (isDebugMode) {
-                            // デバッグモード時はパドルで破壊可能
                             fallingBlocks.splice(i, 1);
                             continue;
+                        } else if (laserStock > 0 || laserCharge >= 100) {
+                            triggerAutoBomb();
+                            score += Math.floor(100 * getLevelMultiplier());
+                            checkLevelUp(); // 共通関数に置き換え
+                            fallingBlocks.splice(i, 1);
+                            updateScoreUI();
+                            continue;
                         } else {
-                            // 通常プレイはミス
                             fallingBlocks.splice(i, 1); 
                             handleMiss(); return;
                         }
@@ -1171,7 +1537,8 @@
                         b.y += currentDropSpeedDisplay;
                         let distY = paddle.y - (b.y + BLOCK.height);
                         let distX = Math.abs((paddle.x + paddle.w/2) - (b.x + BLOCK.width/2));
-                        if (distX < 50 && distY < 50 && distY > -20) isDanger = true;
+                        // 危険察知の範囲を少し広げて早めに警告を出す (50 -> 80)
+                        if (distX < 80 && distY < 80 && distY > -20) isDanger = true;
                     }
                 }
 
@@ -1182,34 +1549,64 @@
                             let rect = { x: GRID_OFFSET_X + c * (BLOCK.width + BLOCK.padding), y: getGridY(r), w: BLOCK.width, h: BLOCK.height };
                             if (rectIntersect(paddle, rect)) { 
                                 createParticles(rect.x + BLOCK.width/2, rect.y + BLOCK.height/2, grid[r][c]);
-                                if (buffs.laser > 0) {
-                                    score += 100 * level;
-                                    destroyedCount++;
-                                    if (destroyedCount % LEVEL_UP_THRESHOLD === 0) { 
-                                        level++; 
-                                        balls.forEach(ball => ball.speed = Math.min(ball.speed + 0.15, BALL.maxSpeed));
-                                    }
+                                if (buffs.laser > 0 || autoBombTimer > 0) {
+                                    score += Math.floor(100 * getLevelMultiplier());
+                                    checkLevelUp(); // 共通関数に置き換え
                                     grid[r][c] = null;
                                     if (buffs.laser % 10 === 0) playSound('laserHit');
                                     updateScoreUI();
                                 } else if (isDebugMode) {
-                                    // デバッグモード時はパドルで破壊可能
                                     grid[r][c] = null;
+                                } else if (laserStock > 0 || laserCharge >= 100) {
+                                    triggerAutoBomb();
+                                    score += Math.floor(100 * getLevelMultiplier());
+                                    checkLevelUp(); // 共通関数に置き換え
+                                    grid[r][c] = null;
+                                    updateScoreUI();
                                 } else {
-                                    // 通常プレイはミス
                                     grid[r][c] = null; 
                                     handleMiss(); return; 
                                 }
                             } else {
                                 let distY = paddle.y - (rect.y + BLOCK.height);
                                 let distX = Math.abs((paddle.x + paddle.w/2) - (rect.x + BLOCK.width/2));
-                                if (distX < 50 && distY < 50 && distY > -20) isDanger = true;
+                                // 危険察知の範囲を少し広げて早めに警告を出す (50 -> 80)
+                                if (distX < 80 && distY < 80 && distY > -20) isDanger = true;
                             }
                         }
                     }
                 }
+
+                let isTopOut = false;
+                let topWarning = false;
+                
+                for (let c = 0; c < COLS; c++) {
+                    if (grid[0][c] !== null) {
+                        isTopOut = true;
+                        break;
+                    }
+                }
+
+                for (let r = 0; r < 4; r++) {
+                    if (grid[r] && grid[r].some(cell => cell !== null)) {
+                        topWarning = true;
+                        break;
+                    }
+                }
+
+                window.isTopWarning = topWarning;
+                
+                if (isTopOut) {
+                    handleMiss(true);
+                    return;
+                }
+
                 nextRowY += currentDropSpeedDisplay;
-                if (nextRowY >= 0) { generateBlockRow(nextRowY - ROW_HEIGHT); nextRowY -= ROW_HEIGHT; }
+                // 急に現れるのを防ぐため、完全に画面外(見えない上空)で生成させる
+                if (nextRowY >= -ROW_HEIGHT) { 
+                    generateBlockRow(nextRowY - ROW_HEIGHT); 
+                    nextRowY -= ROW_HEIGHT; 
+                }
             }
             
             updateDebugUI();
@@ -1217,6 +1614,12 @@
 
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (window.isTopWarning && gameState === 'playing') {
+                let pulseAlpha = Math.abs(Math.sin(Date.now() / 150)) * 0.25;
+                ctx.fillStyle = `rgba(239, 68, 68, ${pulseAlpha})`;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
             
             if (buffs.penetrate > 0) {
                 ctx.fillStyle = 'rgba(6, 182, 212, 0.05)';
@@ -1273,7 +1676,8 @@
                 let laserX = paddle.x + paddle.w / 2 - laserW / 2;
                 let shakeX = (Math.random() - 0.5) * 6; 
                 
-                ctx.fillStyle = 'rgba(239, 68, 68, 0.8)'; 
+                // レーザービーム (手動用)
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.8)'; // 赤に戻す
                 ctx.shadowColor = '#ef4444';
                 ctx.shadowBlur = 20;
                 ctx.fillRect(laserX + shakeX, 0, laserW, paddle.y);
@@ -1281,21 +1685,131 @@
                 ctx.fillStyle = '#ffffff'; 
                 ctx.shadowBlur = 10;
                 ctx.fillRect(laserX + laserW/4 + shakeX, 0, laserW/2, paddle.y);
-                
                 ctx.shadowBlur = 0;
             }
 
-            const activeColor = (buffs.laser > 0) ? '#ef4444' : ((isFastDropping || isAutoFastDropping || isDanger) ? '#f43f5e' : '#f8fafc');
-            ctx.fillStyle = activeColor; ctx.shadowColor = activeColor; ctx.shadowBlur = (buffs.laser > 0) ? 20 : 10;
-            ctx.beginPath(); ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 5); ctx.fill();
-            ctx.shadowBlur = 0; 
-            
-            ctx.fillStyle = buffs.penetrate > 0 ? '#06b6d4' : BALL.color;
-            if (buffs.penetrate > 0) { ctx.shadowColor = '#06b6d4'; ctx.shadowBlur = 10; }
-            for (let b of balls) {
-                ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
+            // オートボムの波紋（衝撃波）エフェクト
+            if (autoBombActive) {
+                let cx = paddle.x + paddle.w / 2;
+                let cy = paddle.y;
+                
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, autoBombRadius, 0, Math.PI * 2);
+                ctx.lineWidth = 8;
+                ctx.strokeStyle = 'rgba(56, 189, 248, 1)';
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 20;
+                ctx.stroke();
+                
+                let grad = ctx.createRadialGradient(cx, cy, Math.max(0, autoBombRadius - 100), cx, cy, autoBombRadius);
+                grad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                grad.addColorStop(1, 'rgba(56, 189, 248, 0.4)');
+                
+                ctx.beginPath();
+                ctx.arc(cx, cy, autoBombRadius, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.restore();
             }
-            ctx.shadowBlur = 0;
+
+            // 無敵シールド (手動レーザーは赤、オートボムは青白)
+            if (buffs.laser > 0 || autoBombTimer > 0) {
+                ctx.fillStyle = buffs.laser > 0 ? 'rgba(239, 68, 68, 0.8)' : 'rgba(56, 189, 248, 0.8)';
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = buffs.laser > 0 ? '#ef4444' : '#38bdf8';
+                ctx.fillRect(0, canvas.height - 5, canvas.width, 5);
+                ctx.shadowBlur = 0;
+            }
+
+            // 1. ベースの描画
+            ctx.fillStyle = PADDLE.color;
+            ctx.beginPath(); ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 5); ctx.fill();
+
+            // 2. チャージの描画 (通常時は水色、100%で青白)
+            if (laserCharge > 0 || buffs.laser > 0) {
+                let chargeRatio = (buffs.laser > 0) ? 1.0 : (laserCharge / 100);
+                ctx.fillStyle = (laserCharge >= 100 || buffs.laser > 0) ? '#38bdf8' : '#0ea5e9';
+                ctx.save();
+                ctx.beginPath(); ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 5);
+                ctx.clip();
+                ctx.fillRect(paddle.x, paddle.y, paddle.w * chargeRatio, paddle.h);
+                ctx.restore();
+            }
+
+            // 3. ピンチ時の赤モヤモヤ表面 (無敵中は消す)
+            if (isDanger && autoBombTimer <= 0 && buffs.laser <= 0) {
+                let pulse = Math.abs(Math.sin(Date.now() / 150));
+                ctx.fillStyle = `rgba(239, 68, 68, ${0.4 + pulse * 0.4})`;
+                ctx.shadowColor = '#ef4444';
+                ctx.shadowBlur = 10 + pulse * 10;
+                ctx.beginPath(); ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 5); ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            // 4. 枠・発光エフェクト
+            let isLaserReady = (laserStock > 0 || laserCharge >= 100);
+            if (autoBombTimer > 0) {
+                // オートボム無敵中：青白い強烈なオーラ
+                let glow = 10 + Math.sin(Date.now() / 100) * 10;
+                ctx.strokeStyle = 'rgba(56, 189, 248, 1)';
+                ctx.lineWidth = 3;
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = glow;
+                ctx.beginPath(); ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 5); ctx.stroke();
+                ctx.shadowBlur = 0;
+            } else if (isLaserReady && buffs.laser <= 0) {
+                // レーザー待機中：青白い縁とモヤモヤ
+                let glow = 10 + Math.sin(Date.now() / 150) * 8;
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
+                ctx.lineWidth = 2;
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = glow;
+                ctx.beginPath(); ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 5); ctx.stroke();
+                ctx.shadowBlur = 0;
+            } else if ((isFastDropping || isAutoFastDropping || isDanger) && buffs.laser <= 0) {
+                // ストックが無いピンチ・加速時
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 2;
+                ctx.shadowColor = '#f43f5e';
+                ctx.shadowBlur = 10;
+                ctx.beginPath(); ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 5); ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+            
+            for (let b of balls) {
+                if (autoBombTimer > 0) {
+                    // オートボム無敵中はボールも青白く光る
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.shadowColor = '#38bdf8'; 
+                    ctx.shadowBlur = 15;
+                    ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
+                    ctx.shadowBlur = 0;
+                } else if (isDanger) {
+                    // ピンチ時はボールに赤いモヤモヤオーラを纏わせる
+                    let pulse = Math.abs(Math.sin(Date.now() / 150));
+                    
+                    // ボールの周囲に赤いオーラを描画
+                    ctx.fillStyle = `rgba(239, 68, 68, ${0.4 + pulse * 0.4})`;
+                    ctx.beginPath(); ctx.arc(b.x, b.y, b.radius + 3 + pulse * 5, 0, Math.PI * 2); ctx.fill();
+
+                    // ボール本体の色 (貫通なら水色、通常なら白)
+                    ctx.fillStyle = buffs.penetrate > 0 ? '#06b6d4' : '#f8fafc'; 
+                    ctx.shadowColor = '#ef4444'; 
+                    ctx.shadowBlur = 15;
+                    ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
+                    ctx.shadowBlur = 0;
+                } else if (buffs.penetrate > 0) {
+                    ctx.fillStyle = '#06b6d4';
+                    ctx.shadowColor = '#06b6d4'; 
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
+                    ctx.shadowBlur = 0;
+                } else {
+                    ctx.fillStyle = BALL.color;
+                    ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
+                }
+            }
 
             if (gameState === 'ready' || (gameState === 'playing' && level === 1 && balls.length > 0)) {
                 let dx, dy;
